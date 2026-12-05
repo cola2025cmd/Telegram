@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danika Pity Tracker 🌸</title>
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-color: #121624;
+            --card-bg: #1e2436;
+            --accent-gold: #e6b057;
+            --accent-gold-hover: #f5c46b;
+            --text-color: #eceef5;
+            --text-muted: #9aa2b8;
+            --progress-bg: #141824;
+            --border-color: #2e364f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, #2b2238 0%, #1e2436 100%);
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid var(--accent-gold);
+            box-shadow: 0 4px 15px rgba(230, 176, 87, 0.15);
+        }
+
+        .header h1 {
+            color: var(--accent-gold);
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--accent-gold);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .input-group label {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .input-group input[type="number"] {
+            background: var(--progress-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input[type="number"]:focus {
+            border-color: var(--accent-gold);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-gold);
+        }
+
+        .checkbox-group span {
+            font-size: 14px;
+        }
+
+        .progress-container {
+            margin-top: 10px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .progress-bar-bg {
+            background: var(--progress-bg);
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #d48b28, #e6b057);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease-out;
+            border-radius: 6px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #e6b057 0%, #c48f3b 100%);
+            color: #121624;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .result-box {
+            background: var(--progress-bg);
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            border-left: 3px solid var(--accent-gold);
+        }
+
+        .fortune-popup {
+            background: rgba(230, 176, 87, 0.1);
+            border: 1px dashed var(--accent-gold);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--accent-gold);
+            display: none;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🌸 Трекер круток на Данику</h1>
+        <p>Рассчитай ресурсы и гарант до выбивания!</p>
+    </div>
+
+    <!-- Блок ввода ресурсов -->
+    <div class="card">
+        <div class="card-title">💎 Твои запасы</div>
+        <div class="input-group">
+            <label for="primos">Примогомы:</label>
+            <input type="number" id="primos" placeholder="0" min="0" oninput="calculate()">
+        </div>
+        <div class="input-group">
+            <label for="fates">Переплетённые судьбы (крутки):</label>
+            <input type="number" id="fates" placeholder="0" min="0" oninput="calculate()">
+        </div>
+    </div>
+
+    <!-- Настройки персонажа -->
+    <div class="card">
+        <div class="card-title">✨ Баннер Даники (5★ Персонаж)</div>
+        <div class="input-group">
+            <label for="charPity">Откручено молитв (Pity 0-89):</label>
+            <input type="number" id="charPity" placeholder="0" min="0" max="89" oninput="calculate()">
+        </div>
+        <label class="checkbox-group">
+            <input type="checkbox" id="charGuaranteed" onchange="calculate()">
+            <span>100% гарант (был проигрыш 50/50)</span>
+        </label>
+
+        <div class="progress-container">
+            <div class="progress-label">
+                <span>Прогресс до 100% гаранта:</span>
+                <span id="charProgressText">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="charBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Настройки оружия -->
+    <div class="card">
+        <div class="card-title">🗡️ Оружейный баннер (Сигнатура)</div>
+        <div class="input-group">
+            <label for="weaponPity">Откручено молитв (Pity 0-79):</label>
+            <input type="number" id="weaponPity" placeholder="0" min="0" max="79" oninput="calculate()">
+        </div>
+        <label class="checkbox-group">
+            <input type="checkbox" id="weaponGuaranteed" onchange="calculate()">
+            <span>Гарант на курс / 100% сигнатура</span>
+        </label>
+
+        <div class="progress-container">
+            <div class="progress-label">
+                <span>Прогресс до сигны:</span>
+                <span id="weaponProgressText">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="weaponBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Сводка и итоги -->
+    <div class="card">
+        <div class="card-title">📊 Итоговый статус</div>
+        <div class="result-box" id="summary">
+            Введите данные выше для расчёта.
+        </div>
+    </div>
+
+    <!-- Интерактивная кнопка -->
+    <div class="card">
+        <button class="btn" onclick="getFortune()">✨ Получить ритуал удачи на 50/50 ✨</button>
+        <div class="fortune-popup" id="fortuneBox"></div>
+    </div>
+
+    <script>
+        // Инициализация Telegram Mini App
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+        }
+
+        const quotes = [
+            "Телёнок 🐮 дарует +50% к победе в 50/50!",
+            "Се Лянь лично благословляет твои примогомы! 🌸",
+            "Дотторе проверил этот расчёт: ранний лега гарантирован! 🩺",
+            "Сегодня удача на твоей стороне — крути смело! ✨",
+            "Хуа Чэн передаёт, что крутки пройдут идеальнейшим образом! 🦋"
+        ];
+
+        function calculate() {
+            const primos = parseInt(document.getElementById('primos').value) || 0;
+            const fates = parseInt(document.getElementById('fates').value) || 0;
+            const charPity = parseInt(document.getElementById('charPity').value) || 0;
+            const charGuaranteed = document.getElementById('charGuaranteed').checked;
+            
+            const weaponPity = parseInt(document.getElementById('weaponPity').value) || 0;
+            const weaponGuaranteed = document.getElementById('weaponGuaranteed').checked;
+
+            // Общее количество круток
+            const totalSpins = Math.floor(primos / 160) + fates;
+
+            // Расчет для персонажа
+            const charMaxNeeded = (charGuaranteed ? 90 : 180) - charPity;
+            const charSpinsAvailable = totalSpins;
+            const charProgress = Math.min(100, Math.round((charSpinsAvailable / Math.max(1, charMaxNeeded)) * 100));
+
+            document.getElementById('charBar').style.width = charProgress + '%';
+            document.getElementById('charProgressText').innerText = charProgress + '%';
+
+            // Расчет для оружия (учитываем крутки, оставшиеся после персонажа)
+            const remainingSpinsForWeapon = Math.max(0, totalSpins - charMaxNeeded);
+            const weaponMaxNeeded = (weaponGuaranteed ? 80 : 160) - weaponPity;
+            const weaponProgress = Math.min(100, Math.round((remainingSpinsForWeapon / Math.max(1, weaponMaxNeeded)) * 100));
+
+            document.getElementById('weaponBar').style.width = weaponProgress + '%';
+            document.getElementById('weaponProgressText').innerText = weaponProgress + '%';
+
+            // Итоговое описание
+            let summaryHTML = `<b>Всего круток:</b> ${totalSpins} шт.<br>`;
+            
+            if (charSpinsAvailable >= charMaxNeeded) {
+                summaryHTML += `✅ <b>Даника:</b> 100% гарантирована! (останется ~${charSpinsAvailable - charMaxNeeded} круток)<br>`;
+            } else {
+                summaryHTML += `⏳ <b>Даника:</b> Нужно ещё ${charMaxNeeded - charSpinsAvailable} круток до 100% гаранта.<br>`;
+            }
+
+            if (remainingSpinsForWeapon >= weaponMaxNeeded) {
+                summaryHTML += `✅ <b>Сигнатура:</b> 100% гарантирована!`;
+            } else {
+                const weaponDeficit = weaponMaxNeeded - remainingSpinsForWeapon;
+                summaryHTML += `🗡️ <b>Сигнатура:</b> Нужно ещё ~${weaponDeficit} круток.`;
+            }
+
+            document.getElementById('summary').innerHTML = summaryHTML;
+
+            // Сохранение в память
+            localStorage.setItem('masha_pity_data', JSON.stringify({
+                primos, fates, charPity, charGuaranteed, weaponPity, weaponGuaranteed
+            }));
+        }
+
+        function getFortune() {
+            const box = document.getElementById('fortuneBox');
+            const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+            box.innerText = randomQuote;
+            box.style.display = 'block';
+        }
+
+        // Загрузка сохранённых данных
+        window.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('masha_pity_data');
+            if (saved) {
+                const data = JSON.parse(saved);
+                document.getElementById('primos').value = data.primos || '';
+                document.getElementById('fates').value = data.fates || '';
+                document.getElementById('charPity').value = data.charPity || '';
+                document.getElementById('charGuaranteed').checked = !!data.charGuaranteed;
+                document.getElementById('weaponPity').value = data.weaponPity || '';
+                document.getElementById('weaponGuaranteed').checked = !!data.weaponGuaranteed;
+                calculate();
+            }
+        });
+    </script>
+</body>
+</html>

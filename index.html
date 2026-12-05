@@ -187,7 +187,7 @@
 <body>
 
     <div class="header">
-        <h1>🌸 Трекер круток на Данику</h1>
+        <h1>🌸 Трекер круток на Данику для Маши</h1>
         <p>Рассчитай ресурсы и гарант до выбивания!</p>
     </div>
 
@@ -195,20 +195,20 @@
     <div class="card">
         <div class="card-title">💎 Твои запасы</div>
         <div class="input-group">
-            <label for="primos">Примогомы:</label>
+            <label for="primos">Примогемы:</label>
             <input type="number" id="primos" placeholder="0" min="0" oninput="calculate()">
         </div>
         <div class="input-group">
-            <label for="fates">Переплетённые судьбы (крутки):</label>
+            <label for="fates">Переплетённые судьбы (крутки) (я тебя обгоню в крутках =3):</label>
             <input type="number" id="fates" placeholder="0" min="0" oninput="calculate()">
         </div>
     </div>
 
     <!-- Настройки персонажа -->
     <div class="card">
-        <div class="card-title">✨ Баннер Даники (5★ Персонаж)</div>
+        <div class="card-title">✨ Баннер Даники (5★ Персонаж) (Снимешь видео как ты ее выбиваешь?)</div>
         <div class="input-group">
-            <label for="charPity">Откручено молитв (Pity 0-89):</label>
+            <label for="charPity">Откручено молитв (0-89):</label>
             <input type="number" id="charPity" placeholder="0" min="0" max="89" oninput="calculate()">
         </div>
         <label class="checkbox-group">
@@ -229,14 +229,14 @@
 
     <!-- Настройки оружия -->
     <div class="card">
-        <div class="card-title">🗡️ Оружейный баннер (Сигнатура)</div>
+        <div class="card-title">🗡️ Оружейный баннер (Сигна Даники)</div>
         <div class="input-group">
             <label for="weaponPity">Откручено молитв (Pity 0-79):</label>
             <input type="number" id="weaponPity" placeholder="0" min="0" max="79" oninput="calculate()">
         </div>
         <label class="checkbox-group">
             <input type="checkbox" id="weaponGuaranteed" onchange="calculate()">
-            <span>Гарант на курс / 100% сигнатура</span>
+            <span>Гарант на курс / 100% сигна</span>
         </label>
 
         <div class="progress-container">
@@ -254,7 +254,7 @@
     <div class="card">
         <div class="card-title">📊 Итоговый статус</div>
         <div class="result-box" id="summary">
-            Введите данные выше для расчёта.
+            Маша, введи данные выше для расчёта.
         </div>
     </div>
 
@@ -273,7 +273,7 @@
         }
 
         const quotes = [
-            "Телёнок 🐮 дарует +50% к победе в 50/50!",
+            "Мася дарует +50% к победе в 50/50!",
             "Се Лянь лично благословляет твои примогомы! 🌸",
             "Дотторе проверил этот расчёт: ранний лега гарантирован! 🩺",
             "Сегодня удача на твоей стороне — крути смело! ✨",

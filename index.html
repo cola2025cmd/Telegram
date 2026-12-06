@@ -518,7 +518,7 @@
 
     <!-- Реалистичные шансы (Soft Pity) -->
     <div class="card">
-        <div class="card-title">📈 Реальные шансы (Soft Pity)</div>
+        <div class="card-title">📈 Реальные шансы (Софт Гарант)</div>
         <div class="progress-container">
             <div class="progress-label">
                 <span>Шанс забрать Косаточку с твоими крутками:</span>
@@ -529,7 +529,7 @@
             </div>
         </div>
         <div class="result-box" id="pitySummary">
-            Введи данные выше — я посчитаю честные шансы с учётом Soft Pity
+            Введи данные выше — я посчитаю честные шансы с учётом Софт Гаранта
         </div>
     </div>
 
@@ -696,9 +696,9 @@ const quotes = ["Мася дарует +50% к победе в 50/50 в обме
             const nextRate = (charRate(nextPull) * 100).toFixed(1);
             let zone;
             if (nextPull <= 73) {
-                zone = `🟢 <b>Базовый шанс:</b> 0.6% за крутку, Soft Pity начнётся с 74-й молитвы (сейчас ${cp}/90)`;
+                zone = `🟢 <b>Базовый шанс:</b> 0.6% за крутку, Софт Гарант начнётся с 74-й молитвы (сейчас ${cp}/90)`;
             } else if (nextPull <= 80) {
-                zone = `🟡 <b>Soft Pity:</b> шанс 5★ на следующей крутке ≈ ${nextRate}% и растёт с каждой`;
+                zone = `🟡 <b>Софт Гарант:</b> шанс 5★ на следующей крутке ≈ ${nextRate}% и растёт с каждой`;
             } else {
                 zone = `🔴 <b>Почти гарант:</b> шанс 5★ на следующей крутке ≈ ${nextRate}%`;
             }
@@ -786,17 +786,17 @@ const quotes = ["Мася дарует +50% к победе в 50/50 в обме
             // Итоговое описание
             let summaryHTML = '';
             if (farmSpins > 0) {
-                summaryHTML += `<b>Круток сейчас:</b> ${spinsNow} шт.<br>`;
-                summaryHTML += `<b>Круток к ${formatDate(targetDate)}:</b> ${totalSpins} шт. (с учётом фарма)<br>`;
+                summaryHTML += `<b>Круток сейчас:</b> ${spinsNow} шт<br>`;
+                summaryHTML += `<b>Круток к ${formatDate(targetDate)}:</b> ${totalSpins} шт (это с учётом фарма)<br>`;
             } else {
                 summaryHTML += `<b>Всего круток:</b> ${totalSpins} шт.<br>`;
             }
 
-            summaryHTML += `🎯 <b>Косаточка:</b> шанс забрать ≈ <b>${pity.chanceText}%</b>. Реалистично упадёт через ~${pity.n50}–${pity.n90} круток!<br>`;
+            summaryHTML += `🎯 <b>Косаточка:</b> шанс забрать ≈ <b>${pity.chanceText}%</b>, Реалистично упадёт через ~${pity.n50}–${pity.n90} круток!<br>`;
             if (charSpinsAvailable >= charMaxNeeded) {
                 summaryHTML += `✅ <b>Железный гарант:</b> есть! (останется ~${charSpinsAvailable - charMaxNeeded} круток)<br>`;
             } else {
-                summaryHTML += `🛡️ <b>Железный гарант:</b> нужно ещё ${charMaxNeeded - charSpinsAvailable} круток (худший случай).<br>`;
+                summaryHTML += `🛡️ <b>Железный гарант:</b> нужно ещё ${charMaxNeeded - charSpinsAvailable} круток (худший случай)<br>`;
             }
 
             if (remainingSpinsForWeapon >= weaponMaxNeeded) {

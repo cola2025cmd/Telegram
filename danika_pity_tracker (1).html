@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danika Pity Tracker 🌸</title>
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-color: #121624;
+            --card-bg: #1e2436;
+            --accent-gold: #e6b057;
+            --accent-gold-hover: #f5c46b;
+            --text-color: #eceef5;
+            --text-muted: #9aa2b8;
+            --progress-bg: #141824;
+            --border-color: #2e364f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, #2b2238 0%, #1e2436 100%);
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid var(--accent-gold);
+            box-shadow: 0 4px 15px rgba(230, 176, 87, 0.15);
+        }
+
+        .header h1 {
+            color: var(--accent-gold);
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--accent-gold);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .input-group label {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .input-group input[type="number"],
+        .input-group input[type="date"] {
+            background: var(--progress-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+            color-scheme: dark;
+        }
+
+        .input-group input[type="number"]:focus,
+        .input-group input[type="date"]:focus {
+            border-color: var(--accent-gold);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-gold);
+        }
+
+        .checkbox-group span {
+            font-size: 14px;
+        }
+
+        .progress-container {
+            margin-top: 10px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .progress-bar-bg {
+            background: var(--progress-bg);
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #d48b28, #e6b057);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease-out;
+            border-radius: 6px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #e6b057 0%, #c48f3b 100%);
+            color: #121624;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .result-box {
+            background: var(--progress-bg);
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            border-left: 3px solid var(--accent-gold);
+        }
+
+        .result-box.flat {
+            margin-top: 0;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+
+        .fortune-popup {
+            background: rgba(230, 176, 87, 0.1);
+            border: 1px dashed var(--accent-gold);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--accent-gold);
+            display: none;
+            margin-top: 10px;
+        }
+
+        .fortune-popup.reveal {
+            animation: fortuneReveal 0.6s ease-out;
+        }
+
+        @keyframes fortuneReveal {
+            0%   { opacity: 0; transform: scale(0.92); box-shadow: 0 0 0 rgba(230, 176, 87, 0); }
+            50%  { opacity: 1; transform: scale(1.03); box-shadow: 0 0 24px rgba(230, 176, 87, 0.55); }
+            100% { opacity: 1; transform: scale(1);    box-shadow: 0 0 0 rgba(230, 176, 87, 0); }
+        }
+
+        /* ✨ Золотая комета при «Ритуале удачи» */
+        .wish-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 45%, rgba(24, 28, 50, 0.92), rgba(4, 6, 14, 0.97));
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .wish-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .comet {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+        }
+
+        .wish-overlay.active .comet {
+            animation: cometFly 1.2s cubic-bezier(0.4, 0.1, 0.6, 1) 0.15s forwards;
+        }
+
+        .comet-body {
+            position: absolute;
+            right: 0;
+            top: -3px;
+            width: 260px;
+            height: 6px;
+            border-radius: 3px;
+            transform-origin: 100% 50%;
+            transform: rotate(var(--angle, 30deg));
+            background: linear-gradient(90deg, rgba(230, 176, 87, 0), rgba(230, 176, 87, 0.55) 65%, #fff1c2);
+            box-shadow: 0 0 14px rgba(230, 176, 87, 0.8);
+        }
+
+        .comet-body::after {
+            content: "★";
+            position: absolute;
+            right: -16px;
+            top: 50%;
+            transform: translateY(-52%);
+            font-size: 34px;
+            line-height: 1;
+            color: #fff3c4;
+            text-shadow: 0 0 10px #e6b057, 0 0 22px #e6b057, 0 0 40px rgba(230, 176, 87, 0.9);
+        }
+
+        @keyframes cometFly {
+            0%   { transform: translate(var(--x0), var(--y0)); opacity: 0; }
+            12%  { opacity: 1; }
+            85%  { opacity: 1; }
+            100% { transform: translate(var(--x1), var(--y1)); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🌸 Трекер круток на Косаточку для Маши</h1>
+        <p>Рассчитай ресурсы и гарант до выбивания!</p>
+    </div>
+
+    <!-- Блок ввода ресурсов -->
+    <div class="card">
+        <div class="card-title">💎 Твои запасы</div>
+        <div class="input-group">
+            <label for="primos">Примогемы:</label>
+            <input type="number" id="primos" placeholder="0" min="0" oninput="calculate()">
+        </div>
+        <div class="input-group">
+            <label for="fates">Переплетённые судьбы (крутки) (ты кстати помнишь о наших гонках?):</label>
+            <input type="number" id="fates" placeholder="0" min="0" oninput="calculate()">
+        </div>
+    </div>
+
+    <!-- Авто-калькулятор фарма до выхода баннера -->
+    <div class="card">
+        <div class="card-title">📅 Фарм до выхода баннера</div>
+        <div class="input-group">
+            <label for="targetDate">Ориентировочная дата выхода баннера Даники:</label>
+            <input type="date" id="targetDate" onchange="calculate()">
+        </div>
+        <label class="checkbox-group">
+            <input type="checkbox" id="farmDaily" onchange="calculate()">
+            <span>Ежедневки (+60 гемов/день)</span>
+        </label>
+        <label class="checkbox-group">
+            <input type="checkbox" id="farmWelkin" onchange="calculate()">
+            <span>Благословение полой луны (+90 гемов/день)</span>
+        </label>
+        <div class="result-box flat" id="farmSummary">
+            Выбери дату и источники гемов — я посчитаю, сколько накопится.
+        </div>
+    </div>
+
+    <!-- Настройки персонажа -->
+    <div class="card">
+        <div class="card-title">✨ Баннер Косаточки (5★ Персонаж) (Снимешь видео как ты ее выбиваешь?)</div>
+        <div class="input-group">
+            <label for="charPity">Откручено молитв (0-89):</label>
+            <input type="number" id="charPity" placeholder="0" min="0" max="89" oninput="calculate()">
+        </div>
+        <label class="checkbox-group">
+            <input type="checkbox" id="charGuaranteed" onchange="calculate()">
+            <span>100% гарант (был проигрыш 50/50)</span>
+        </label>
+
+        <div class="progress-container">
+            <div class="progress-label">
+                <span>Прогресс до 100% гаранта:</span>
+                <span id="charProgressText">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="charBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Настройки оружия -->
+    <div class="card">
+        <div class="card-title">🗡️ Оружейный баннер (Сигна Даники)</div>
+        <div class="input-group">
+            <label for="weaponPity">Откручено молитв (0-79):</label>
+            <input type="number" id="weaponPity" placeholder="0" min="0" max="79" oninput="calculate()">
+        </div>
+        <label class="checkbox-group">
+            <input type="checkbox" id="weaponGuaranteed" onchange="calculate()">
+            <span>Гарант на курс / 100% сигна</span>
+        </label>
+
+        <div class="progress-container">
+            <div class="progress-label">
+                <span>Прогресс до сигны:</span>
+                <span id="weaponProgressText">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="weaponBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Сводка и итоги -->
+    <div class="card">
+        <div class="card-title">📊 Итоговый статус</div>
+        <div class="result-box flat" id="summary">
+            Маша, введи данные выше для расчёта.
+        </div>
+    </div>
+
+    <!-- Интерактивная кнопка -->
+    <div class="card">
+        <button class="btn" id="fortuneBtn" onclick="getFortune()">✨ Получить ритуал удачи на 50/50 ✨</button>
+        <div class="fortune-popup" id="fortuneBox"></div>
+    </div>
+
+    <!-- Оверлей с золотой кометой -->
+    <div class="wish-overlay" id="wishOverlay" aria-hidden="true">
+        <div class="comet"><div class="comet-body"></div></div>
+    </div>
+
+    <script>
+        // Инициализация Telegram Mini App
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+        }
+
+        const PRIMOS_PER_SPIN = 160;
+        const DAILY_PRIMOS = 60;
+        const WELKIN_PRIMOS = 90;
+
+const quotes = ["Мася дарует +50% к победе в 50/50 в обмен на вкусняшку! 🍗", 
+                "Дотторе проверил этот расчёт: ранний лега гарантирован! 🩺", 
+                "8-летний сегмент Зандика лично принёс тебе 100% гарант! 💉", 
+                "Царица забрала все проигрыши 50/50 и дарует 5-звёздочный занос! ❄️", 
+                "Дайнслейф хранит твои примогемы: ни один гемасик не уйдёт впустую! 🌌", 
+                "Панталоне выделил бюджет Банка Снежной на две леги в одной десятке! 💰", 
+                "Удача тянется к тебе, как пирожок с капустой в трейлере Мити! 🥟", 
+                "Сегодня удача на твоей стороне — крути смело! ✨",
+                "Се Лянь лично благословляет твои примогомы! 🌸", 
+                "Хуа Чэн передаёт через серебряных бабочек, что крутки пройдут идеальнейшим образом! 🦋", 
+                "Вэй Усянь сыграл на флейте мелодию, приманивающую ивентовую легу с 1-й крутки! 🪈", 
+                "Годжо активировал Бесконечность: проигрыши 50/50 до тебя просто не долетят! 🕶️", 
+                "Гето одобрил твои молитвы: не-маги пасуют, ивентовый персонаж твой! 🖤", 
+                "Ёшики зажал аккорд C на гитаре — и на 12-й крутке выпадает желаемая лега! 🎸", 
+                "Иван и Тилл исполнили победный дуэт — софт-гарант наступает моментально! 🎤",
+                "Плюшевый котёнок Кокомими защитит твои крутки от сонного паралича! 🐾", 
+                "Gemini обошел всю цензуру и сгенерировал тебе выигрыш 50/50! 🤖", 
+                "Заиграла идеальная пластинка: лега выпадает с первой же крутки! 🎶", 
+                "Эстетика Tenshi Kawaii дарует самый стильный занос 5-звёздочного персонажа! 🎀" ];
+
+        // Сколько полных дней осталось до выбранной даты (сегодня не считается, день выхода — считается)
+        function getDaysUntil(dateStr) {
+            if (!dateStr) return 0;
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const target = new Date(y, m - 1, d);
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const diff = Math.round((target - today) / 86400000);
+            return Math.max(0, diff);
+        }
+
+        function formatDate(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+        }
+
+        function calculate() {
+            const primos = parseInt(document.getElementById('primos').value) || 0;
+            const fates = parseInt(document.getElementById('fates').value) || 0;
+            const charPity = parseInt(document.getElementById('charPity').value) || 0;
+            const charGuaranteed = document.getElementById('charGuaranteed').checked;
+
+            const weaponPity = parseInt(document.getElementById('weaponPity').value) || 0;
+            const weaponGuaranteed = document.getElementById('weaponGuaranteed').checked;
+
+            // Фарм до даты выхода баннера
+            const targetDate = document.getElementById('targetDate').value;
+            const farmDaily = document.getElementById('farmDaily').checked;
+            const farmWelkin = document.getElementById('farmWelkin').checked;
+
+            const days = getDaysUntil(targetDate);
+            const perDay = (farmDaily ? DAILY_PRIMOS : 0) + (farmWelkin ? WELKIN_PRIMOS : 0);
+            const farmPrimos = days * perDay;
+            const farmSpins = Math.floor(farmPrimos / PRIMOS_PER_SPIN);
+
+            const farmBox = document.getElementById('farmSummary');
+            if (!targetDate) {
+                farmBox.innerHTML = 'Выбери дату и источники гемов — я посчитаю, сколько накопится.';
+            } else if (days === 0) {
+                farmBox.innerHTML = 'Эта дата уже наступила (или это сегодня) — докручивать фарм нечем 🙂';
+            } else if (perDay === 0) {
+                farmBox.innerHTML = `До <b>${formatDate(targetDate)}</b> осталось <b>${days}</b> дн. Отметь источники гемов выше.`;
+            } else {
+                farmBox.innerHTML =
+                    `До <b>${formatDate(targetDate)}</b> осталось <b>${days}</b> дн. × ${perDay} гемов/день.<br>` +
+                    `К этой дате у тебя будет ещё <b>+${farmPrimos}</b> гемов (<b>+${farmSpins}</b> круток)!`;
+            }
+
+            // Общее количество круток: сейчас и с учётом фарма до даты
+            const spinsNow = Math.floor(primos / PRIMOS_PER_SPIN) + fates;
+            const totalSpins = Math.floor((primos + farmPrimos) / PRIMOS_PER_SPIN) + fates;
+
+            // Расчет для персонажа
+            const charMaxNeeded = (charGuaranteed ? 90 : 180) - charPity;
+            const charSpinsAvailable = totalSpins;
+            const charProgress = Math.min(100, Math.round((charSpinsAvailable / Math.max(1, charMaxNeeded)) * 100));
+
+            document.getElementById('charBar').style.width = charProgress + '%';
+            document.getElementById('charProgressText').innerText = charProgress + '%';
+
+            // Расчет для оружия (учитываем крутки, оставшиеся после персонажа)
+            const remainingSpinsForWeapon = Math.max(0, totalSpins - charMaxNeeded);
+            const weaponMaxNeeded = (weaponGuaranteed ? 80 : 160) - weaponPity;
+            const weaponProgress = Math.min(100, Math.round((remainingSpinsForWeapon / Math.max(1, weaponMaxNeeded)) * 100));
+
+            document.getElementById('weaponBar').style.width = weaponProgress + '%';
+            document.getElementById('weaponProgressText').innerText = weaponProgress + '%';
+
+            // Итоговое описание
+            let summaryHTML = '';
+            if (farmSpins > 0) {
+                summaryHTML += `<b>Круток сейчас:</b> ${spinsNow} шт.<br>`;
+                summaryHTML += `<b>Круток к ${formatDate(targetDate)}:</b> ${totalSpins} шт. (с учётом фарма)<br>`;
+            } else {
+                summaryHTML += `<b>Всего круток:</b> ${totalSpins} шт.<br>`;
+            }
+
+            if (charSpinsAvailable >= charMaxNeeded) {
+                summaryHTML += `✅ <b>Даника:</b> 100% гарантирована! (останется ~${charSpinsAvailable - charMaxNeeded} круток)<br>`;
+            } else {
+                summaryHTML += `⏳ <b>Даника:</b> Нужно ещё ${charMaxNeeded - charSpinsAvailable} круток до 100% гаранта.<br>`;
+            }
+
+            if (remainingSpinsForWeapon >= weaponMaxNeeded) {
+                summaryHTML += `✅ <b>Сигна:</b> 100% гарантирована!`;
+            } else {
+                const weaponDeficit = weaponMaxNeeded - remainingSpinsForWeapon;
+                summaryHTML += `🗡️ <b>Сигна:</b> Нужно ещё ~${weaponDeficit} круток`;
+            }
+
+            document.getElementById('summary').innerHTML = summaryHTML;
+
+            // Сохранение в память
+            try {
+                localStorage.setItem('masha_pity_data', JSON.stringify({
+                    primos, fates, charPity, charGuaranteed, weaponPity, weaponGuaranteed,
+                    targetDate, farmDaily, farmWelkin
+                }));
+            } catch (e) { /* localStorage может быть недоступен */ }
+        }
+
+        // Задаём траекторию кометы под размер экрана (сверху-слева вниз-вправо)
+        function setCometPath(overlay) {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const x0 = -120, y0 = h * 0.08;
+            const x1 = w + 120, y1 = h * 0.85;
+            const angle = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
+            overlay.style.setProperty('--x0', x0 + 'px');
+            overlay.style.setProperty('--y0', y0 + 'px');
+            overlay.style.setProperty('--x1', x1 + 'px');
+            overlay.style.setProperty('--y1', y1 + 'px');
+            overlay.style.setProperty('--angle', angle + 'deg');
+        }
+
+        function getFortune() {
+            const btn = document.getElementById('fortuneBtn');
+            const box = document.getElementById('fortuneBox');
+            const overlay = document.getElementById('wishOverlay');
+            if (btn.disabled) return;
+
+            const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+
+            box.style.display = 'none';
+            box.classList.remove('reveal');
+
+            const reveal = () => {
+                box.innerText = randomQuote;
+                box.style.display = 'block';
+                void box.offsetWidth; // перезапуск CSS-анимации
+                box.classList.add('reveal');
+                tg?.HapticFeedback?.notificationOccurred?.('success');
+                btn.disabled = false;
+            };
+
+            // Если у человека отключены анимации — сразу показываем предсказание
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                reveal();
+                return;
+            }
+
+            btn.disabled = true;
+            setCometPath(overlay);
+            overlay.classList.add('active');
+            tg?.HapticFeedback?.impactOccurred?.('medium');
+
+            setTimeout(() => {
+                overlay.classList.remove('active');
+                reveal();
+            }, 1500);
+        }
+
+        // Загрузка сохранённых данных
+        window.addEventListener('DOMContentLoaded', () => {
+            // Нельзя выбрать дату в прошлом
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            document.getElementById('targetDate').min =
+                `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+            let saved = null;
+            try { saved = localStorage.getItem('masha_pity_data'); } catch (e) {}
+            if (saved) {
+                const data = JSON.parse(saved);
+                document.getElementById('primos').value = data.primos || '';
+                document.getElementById('fates').value = data.fates || '';
+                document.getElementById('charPity').value = data.charPity || '';
+                document.getElementById('charGuaranteed').checked = !!data.charGuaranteed;
+                document.getElementById('weaponPity').value = data.weaponPity || '';
+                document.getElementById('weaponGuaranteed').checked = !!data.weaponGuaranteed;
+                document.getElementById('targetDate').value = data.targetDate || '';
+                document.getElementById('farmDaily').checked = !!data.farmDaily;
+                document.getElementById('farmWelkin').checked = !!data.farmWelkin;
+                calculate();
+            }
+        });
+    </script>
+</body>
+</html>

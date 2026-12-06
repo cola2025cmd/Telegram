@@ -187,7 +187,7 @@
 <body>
 
     <div class="header">
-        <h1>🌸 Трекер круток на Данику для Маши</h1>
+        <h1>🌸 Трекер круток на Косаточку для Маши</h1>
         <p>Рассчитай ресурсы и гарант до выбивания!</p>
     </div>
 
@@ -199,14 +199,14 @@
             <input type="number" id="primos" placeholder="0" min="0" oninput="calculate()">
         </div>
         <div class="input-group">
-            <label for="fates">Переплетённые судьбы (крутки) (я тебя обгоню в крутках =3):</label>
+            <label for="fates">Переплетённые судьбы (крутки) (ты кстати помнишь о наших гонках?):</label>
             <input type="number" id="fates" placeholder="0" min="0" oninput="calculate()">
         </div>
     </div>
 
     <!-- Настройки персонажа -->
     <div class="card">
-        <div class="card-title">✨ Баннер Даники (5★ Персонаж) (Снимешь видео как ты ее выбиваешь?)</div>
+        <div class="card-title">✨ Баннер Косаточки (5★ Персонаж) (Снимешь видео как ты ее выбиваешь?)</div>
         <div class="input-group">
             <label for="charPity">Откручено молитв (0-89):</label>
             <input type="number" id="charPity" placeholder="0" min="0" max="89" oninput="calculate()">
@@ -231,7 +231,7 @@
     <div class="card">
         <div class="card-title">🗡️ Оружейный баннер (Сигна Даники)</div>
         <div class="input-group">
-            <label for="weaponPity">Откручено молитв (Pity 0-79):</label>
+            <label for="weaponPity">Откручено молитв (0-79):</label>
             <input type="number" id="weaponPity" placeholder="0" min="0" max="79" oninput="calculate()">
         </div>
         <label class="checkbox-group">
@@ -330,10 +330,10 @@ const quotes = ["Мася дарует +50% к победе в 50/50 в обме
             }
 
             if (remainingSpinsForWeapon >= weaponMaxNeeded) {
-                summaryHTML += `✅ <b>Сигнатура:</b> 100% гарантирована!`;
+                summaryHTML += `✅ <b>Сигна:</b> 100% гарантирована!`;
             } else {
                 const weaponDeficit = weaponMaxNeeded - remainingSpinsForWeapon;
-                summaryHTML += `🗡️ <b>Сигнатура:</b> Нужно ещё ~${weaponDeficit} круток.`;
+                summaryHTML += `🗡️ <b>Сигна:</b> Нужно ещё ~${weaponDeficit} круток`;
             }
 
             document.getElementById('summary').innerHTML = summaryHTML;

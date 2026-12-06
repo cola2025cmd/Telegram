@@ -4,18 +4,83 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Danika Pity Tracker 🌸</title>
+    <script>
+        // Применяем сохранённую тему до отрисовки страницы
+        try {
+            var savedTheme = localStorage.getItem('masha_theme');
+            if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+        } catch (e) {}
+    </script>
     <!-- Telegram WebApp SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
+        /* 🎨 Темы оформления.
+           --accent-gold — главный акцентный цвет темы (золото / золото / бирюза). */
+
+        /* 🌸 Тема Даники / Снежная (по умолчанию) */
         :root {
             --bg-color: #121624;
             --card-bg: #1e2436;
             --accent-gold: #e6b057;
             --accent-gold-hover: #f5c46b;
+            --accent-dark: #c48f3b;
             --text-color: #eceef5;
             --text-muted: #9aa2b8;
             --progress-bg: #141824;
             --border-color: #2e364f;
+            --glow-rgb: 230, 176, 87;
+            --btn-text: #121624;
+            --bar-start: #d48b28;
+            --header-start: #2b2238;
+            --header-end: #1e2436;
+            --comet-core: #fff1c2;
+            --comet-star: #fff3c4;
+            --overlay-1: rgba(24, 28, 50, 0.92);
+            --overlay-2: rgba(4, 6, 14, 0.97);
+        }
+
+        /* 🦋 Благословение небожителей (Се Лянь и Хуа Чэн): красно-бело-золотая */
+        :root[data-theme="celestial"] {
+            --bg-color: #1b0a0f;
+            --card-bg: #2b1219;
+            --accent-gold: #f0c36a;
+            --accent-gold-hover: #f7d58c;
+            --accent-dark: #c9953a;
+            --text-color: #fbf1ea;
+            --text-muted: #c4a3a0;
+            --progress-bg: #170a0e;
+            --border-color: #4d222b;
+            --glow-rgb: 240, 195, 106;
+            --btn-text: #2a0d12;
+            --bar-start: #b3202f;
+            --header-start: #6b1626;
+            --header-end: #2b1219;
+            --comet-core: #fff6e0;
+            --comet-star: #fffaf0;
+            --overlay-1: rgba(48, 14, 22, 0.92);
+            --overlay-2: rgba(14, 4, 7, 0.97);
+        }
+
+        /* 🩺 Предвестники / Дотторе: бирюзово-стальная */
+        :root[data-theme="doctore"] {
+            --bg-color: #0b1517;
+            --card-bg: #13262a;
+            --accent-gold: #4fd1c5;
+            --accent-gold-hover: #7ee8dc;
+            --accent-dark: #2a8f8a;
+            --text-color: #e3f1f2;
+            --text-muted: #8ea9ad;
+            --progress-bg: #091214;
+            --border-color: #294850;
+            --glow-rgb: 79, 209, 197;
+            --btn-text: #06161a;
+            --bar-start: #3d6f91;
+            --header-start: #1a4a52;
+            --header-end: #13262a;
+            --comet-core: #d9fffb;
+            --comet-star: #eafffd;
+            --overlay-1: rgba(14, 36, 42, 0.92);
+            --overlay-2: rgba(3, 9, 11, 0.97);
         }
 
         * {
@@ -37,11 +102,11 @@
 
         .header {
             text-align: center;
-            background: linear-gradient(135deg, #2b2238 0%, #1e2436 100%);
-            padding: 16px;
+            background: linear-gradient(135deg, var(--header-start) 0%, var(--header-end) 100%);
+            padding: 16px 52px;
             border-radius: 16px;
             border: 1px solid var(--accent-gold);
-            box-shadow: 0 4px 15px rgba(230, 176, 87, 0.15);
+            box-shadow: 0 4px 15px rgba(var(--glow-rgb), 0.15);
         }
 
         .header h1 {
@@ -140,7 +205,7 @@
         }
 
         .progress-bar-fill {
-            background: linear-gradient(90deg, #d48b28, #e6b057);
+            background: linear-gradient(90deg, var(--bar-start), var(--accent-gold));
             height: 100%;
             width: 0%;
             transition: width 0.4s ease-out;
@@ -148,8 +213,8 @@
         }
 
         .btn {
-            background: linear-gradient(135deg, #e6b057 0%, #c48f3b 100%);
-            color: #121624;
+            background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-dark) 100%);
+            color: var(--btn-text);
             border: none;
             padding: 12px;
             border-radius: 10px;
@@ -184,7 +249,7 @@
         }
 
         .fortune-popup {
-            background: rgba(230, 176, 87, 0.1);
+            background: rgba(var(--glow-rgb), 0.1);
             border: 1px dashed var(--accent-gold);
             border-radius: 10px;
             padding: 12px;
@@ -200,9 +265,9 @@
         }
 
         @keyframes fortuneReveal {
-            0%   { opacity: 0; transform: scale(0.92); box-shadow: 0 0 0 rgba(230, 176, 87, 0); }
-            50%  { opacity: 1; transform: scale(1.03); box-shadow: 0 0 24px rgba(230, 176, 87, 0.55); }
-            100% { opacity: 1; transform: scale(1);    box-shadow: 0 0 0 rgba(230, 176, 87, 0); }
+            0%   { opacity: 0; transform: scale(0.92); box-shadow: 0 0 0 rgba(var(--glow-rgb), 0); }
+            50%  { opacity: 1; transform: scale(1.03); box-shadow: 0 0 24px rgba(var(--glow-rgb), 0.55); }
+            100% { opacity: 1; transform: scale(1);    box-shadow: 0 0 0 rgba(var(--glow-rgb), 0); }
         }
 
         /* ✨ Золотая комета при «Ритуале удачи» */
@@ -211,7 +276,7 @@
             inset: 0;
             z-index: 1000;
             overflow: hidden;
-            background: radial-gradient(circle at 50% 45%, rgba(24, 28, 50, 0.92), rgba(4, 6, 14, 0.97));
+            background: radial-gradient(circle at 50% 45%, var(--overlay-1), var(--overlay-2));
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.25s ease;
@@ -242,8 +307,8 @@
             border-radius: 3px;
             transform-origin: 100% 50%;
             transform: rotate(var(--angle, 30deg));
-            background: linear-gradient(90deg, rgba(230, 176, 87, 0), rgba(230, 176, 87, 0.55) 65%, #fff1c2);
-            box-shadow: 0 0 14px rgba(230, 176, 87, 0.8);
+            background: linear-gradient(90deg, rgba(var(--glow-rgb), 0), rgba(var(--glow-rgb), 0.55) 65%, var(--comet-core));
+            box-shadow: 0 0 14px rgba(var(--glow-rgb), 0.8);
         }
 
         .comet-body::after {
@@ -254,8 +319,8 @@
             transform: translateY(-52%);
             font-size: 34px;
             line-height: 1;
-            color: #fff3c4;
-            text-shadow: 0 0 10px #e6b057, 0 0 22px #e6b057, 0 0 40px rgba(230, 176, 87, 0.9);
+            color: var(--comet-star);
+            text-shadow: 0 0 10px var(--accent-gold), 0 0 22px var(--accent-gold), 0 0 40px rgba(var(--glow-rgb), 0.9);
         }
 
         @keyframes cometFly {
@@ -264,13 +329,112 @@
             85%  { opacity: 1; }
             100% { transform: translate(var(--x1), var(--y1)); opacity: 0; }
         }
+
+        .header-avatar {
+            display: block;
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent-gold);
+            box-shadow: 0 0 16px rgba(var(--glow-rgb), 0.35);
+        }
+
+        .signature {
+            margin-top: 8px;
+            font-size: 12px;
+            font-style: italic;
+            color: var(--accent-gold);
+        }
+
+        /* 🎨 Переключатель тем в углу */
+        .theme-switcher {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 900;
+        }
+
+        .theme-toggle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--accent-gold);
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-size: 17px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+            transition: transform 0.1s;
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.94);
+        }
+
+        .theme-menu {
+            display: none;
+            position: absolute;
+            top: 44px;
+            right: 0;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 230px;
+            padding: 6px;
+            background: var(--card-bg);
+            border: 1px solid var(--accent-gold);
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .theme-menu.open {
+            display: flex;
+        }
+
+        .theme-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 9px 10px;
+            background: none;
+            border: none;
+            border-radius: 8px;
+            color: var(--text-color);
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .theme-option .theme-emoji {
+            font-size: 18px;
+        }
+
+        .theme-option.active {
+            background: rgba(var(--glow-rgb), 0.15);
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
 
+    <!-- Переключатель тем -->
+    <div class="theme-switcher">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Сменить тему оформления" aria-haspopup="true" aria-expanded="false">🎨</button>
+        <div class="theme-menu" id="themeMenu" role="menu"></div>
+    </div>
+
     <div class="header">
-        <h1>🌸 Трекер круток на Косаточку для Маши</h1>
+        <img class="header-avatar" id="headerAvatar" alt="Ёжик в кимоно" src="data:image/jpeg;base64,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">
+        <h1>🌸 Трекер круток на Косаточку</h1>
         <p>Рассчитай ресурсы и гарант до выбивания!</p>
+        <div class="signature">🦔 Сделал Денис</div>
     </div>
 
     <!-- Блок ввода ресурсов -->
@@ -290,7 +454,7 @@
     <div class="card">
         <div class="card-title">📅 Фарм до выхода баннера</div>
         <div class="input-group">
-            <label for="targetDate">Ориентировочная дата выхода баннера Даники:</label>
+            <label for="targetDate">Ориентировочная дата выхода баннера Косаточки:</label>
             <input type="date" id="targetDate" onchange="calculate()">
         </div>
         <label class="checkbox-group">
@@ -302,7 +466,7 @@
             <span>Благословение полой луны (+90 гемов/день)</span>
         </label>
         <div class="result-box flat" id="farmSummary">
-            Выбери дату и источники гемов — я посчитаю, сколько накопится.
+            Выбери дату и источники гемов — я посчитаю, сколько накопится
         </div>
     </div>
 
@@ -331,7 +495,7 @@
 
     <!-- Настройки оружия -->
     <div class="card">
-        <div class="card-title">🗡️ Оружейный баннер (Сигна Даники)</div>
+        <div class="card-title">🗡️ Оружейный баннер (Сигна Косаточки)</div>
         <div class="input-group">
             <label for="weaponPity">Откручено молитв (0-79):</label>
             <input type="number" id="weaponPity" placeholder="0" min="0" max="79" oninput="calculate()">
@@ -352,11 +516,28 @@
         </div>
     </div>
 
+    <!-- Реалистичные шансы (Soft Pity) -->
+    <div class="card">
+        <div class="card-title">📈 Реальные шансы (Soft Pity)</div>
+        <div class="progress-container">
+            <div class="progress-label">
+                <span>Шанс забрать Косаточку с твоими крутками:</span>
+                <span id="chanceText">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="chanceBar"></div>
+            </div>
+        </div>
+        <div class="result-box" id="pitySummary">
+            Введи данные выше — я посчитаю честные шансы с учётом Soft Pity
+        </div>
+    </div>
+
     <!-- Сводка и итоги -->
     <div class="card">
         <div class="card-title">📊 Итоговый статус</div>
         <div class="result-box flat" id="summary">
-            Маша, введи данные выше для расчёта.
+            Маша, введи данные выше для расчёта
         </div>
     </div>
 
@@ -401,7 +582,18 @@ const quotes = ["Мася дарует +50% к победе в 50/50 в обме
                 "Плюшевый котёнок Кокомими защитит твои крутки от сонного паралича! 🐾", 
                 "Gemini обошел всю цензуру и сгенерировал тебе выигрыш 50/50! 🤖", 
                 "Заиграла идеальная пластинка: лега выпадает с первой же крутки! 🎶", 
-                "Эстетика Tenshi Kawaii дарует самый стильный занос 5-звёздочного персонажа! 🎀" ];
+                "Эстетика Tenshi Kawaii дарует самый стильный занос 5-звёздочного персонажа! 🎀",
+               "Алёша выбил С3 и желает тебе стопроцентный занос ивентового персонажа! 🐕",
+               "Валерий Денисов благословляет твои крутки: софт-гарант наступает прямо сейчас! 🩺",
+               'DeepSeek шепчет: "Лега рядом. Всегда рядом. Но не проигрыш. Никогда не проигрыш." 🤖',
+               "«C.ai неожиданно перешёл на питон, но прописал тебе счастливое будущее с ивентовой легой! 🐍",
+               "«Дазай сманипулировал рандомом, а Чуя уже пришёл в твой сюжет с 100% гарантом! 🍷",
+               "Се Лянь и Хуа Чэн под одним шарфом даруют благословение на идеальные крутки! 🌸",
+               "Серёжа выпил твой компот, но взамен отдал всю свою удачу на 50/50! 🥤",
+               "Серёжа получит штраф — 10 моек посуды, если лега не выпадет с этой десятки! 🧽",
+               "Снято видео под Last Christmas на первый снег — выпадает супер-редкий занос! ❄️",
+               "Заиграл любимый винил nyan.mp3 и Creepy Nuts: лега с 1-й крутки! 🎶",
+               "Ты получила 11 по физике и 5 десяток по Харкивщинознавству — рандом падает ниц! 🤠"];
 
         // Сколько полных дней осталось до выбранной даты (сегодня не считается, день выхода — считается)
         function getDaysUntil(dateStr) {
@@ -417,6 +609,120 @@ const quotes = ["Мася дарует +50% к победе в 50/50 в обме
         function formatDate(dateStr) {
             const [y, m, d] = dateStr.split('-').map(Number);
             return new Date(y, m - 1, d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+        }
+
+        // 📈 Реалистичная математика молитв (Soft Pity)
+        const CHAR_WIN_5050 = 0.5;   // шанс выиграть 50/50 на баннере персонажа
+        const MAX_CHAR_PULLS = 180;  // худший случай: 90 + 90 круток
+
+        // Шанс 5★ на i-й крутке с последней 5★ (персонаж): база 0.6%, Soft Pity с 74-й (+6% за крутку), хард-пити на 90-й
+        function charRate(i) {
+            if (i >= 90) return 1;
+            if (i < 74) return 0.006;
+            return Math.min(1, 0.006 + 0.06 * (i - 73));
+        }
+
+        // То же для оружия: база 0.7%, Soft Pity с 63-й (+7% за крутку), хард-пити на 80-й
+        function weaponRate(i) {
+            if (i >= 80) return 1;
+            if (i < 63) return 0.007;
+            return Math.min(1, 0.007 + 0.07 * (i - 62));
+        }
+
+        // Крутка за круткой считаем, с какой вероятностью получим именно Данику.
+        // cum[n] — шанс получить её не позже n-й крутки.
+        function charCumulative(pity, guaranteed, maxPulls) {
+            const cum = [0];
+            let cur = [new Array(91).fill(0), new Array(91).fill(0)]; // [есть гарант?][накопленный пити]
+            cur[guaranteed ? 1 : 0][pity] = 1;
+            let won = 0;
+            for (let n = 1; n <= maxPulls; n++) {
+                const next = [new Array(91).fill(0), new Array(91).fill(0)];
+                for (let g = 0; g < 2; g++) {
+                    for (let p = 0; p < 90; p++) {
+                        const prob = cur[g][p];
+                        if (prob === 0) continue;
+                        const r = charRate(p + 1);
+                        const win = g ? 1 : CHAR_WIN_5050;
+                        won += prob * r * win;
+                        next[1][0] += prob * r * (1 - win); // проиграли 50/50 → следующая 5★ гарантированно Даника
+                        if (r < 1) next[g][p + 1] += prob * (1 - r);
+                    }
+                }
+                cur = next;
+                cum.push(won);
+            }
+            return cum;
+        }
+
+        // Шанс выбить хоть какую-то 5★ на оружейном баннере не позже n-й крутки
+        function weaponCumulative(pity, maxPulls) {
+            const cum = [0];
+            let alive = 1, got = 0;
+            for (let n = 1; n <= maxPulls; n++) {
+                const r = weaponRate(pity + n);
+                got += alive * r;
+                alive *= (1 - r);
+                cum.push(got);
+            }
+            return cum;
+        }
+
+        // Первое n, на котором накопленный шанс достиг target
+        function firstReach(cum, target) {
+            for (let n = 1; n < cum.length; n++) {
+                if (cum[n] >= target) return n;
+            }
+            return cum.length - 1;
+        }
+
+        function formatPct(p) {
+            const v = p * 100;
+            if (v >= 99.5) return '99+';
+            return v < 10 ? v.toFixed(1) : String(Math.round(v));
+        }
+
+        function calcRealistic(totalSpins, charPity, charGuaranteed, weaponPity) {
+            const cp = Math.min(89, Math.max(0, charPity));
+            const wp = Math.min(79, Math.max(0, weaponPity));
+
+            const cum = charCumulative(cp, charGuaranteed, MAX_CHAR_PULLS);
+            const chance = cum[Math.min(totalSpins, MAX_CHAR_PULLS)];
+            const n50 = firstReach(cum, 0.5);
+            const n90 = firstReach(cum, 0.9);
+
+            // Зона Soft Pity для следующей крутки
+            const nextPull = cp + 1;
+            const nextRate = (charRate(nextPull) * 100).toFixed(1);
+            let zone;
+            if (nextPull <= 73) {
+                zone = `🟢 <b>Базовый шанс:</b> 0.6% за крутку, Soft Pity начнётся с 74-й молитвы (сейчас ${cp}/90)`;
+            } else if (nextPull <= 80) {
+                zone = `🟡 <b>Soft Pity:</b> шанс 5★ на следующей крутке ≈ ${nextRate}% и растёт с каждой`;
+            } else {
+                zone = `🔴 <b>Почти гарант:</b> шанс 5★ на следующей крутке ≈ ${nextRate}%`;
+            }
+
+            let need;
+            if (totalSpins >= n90) {
+                need = `✅ Круток хватает на уверенные 90% (запас ~${totalSpins - n90})`;
+            } else {
+                const deficit = n90 - totalSpins;
+                need = `💎 До уверенных 90% не хватает ~${deficit} круток (≈ ${deficit * PRIMOS_PER_SPIN} примогемов)`;
+            }
+
+            const wcum = weaponCumulative(wp, 80);
+            const w50 = firstReach(wcum, 0.5);
+            const w90 = firstReach(wcum, 0.9);
+
+            const html =
+                `${zone}<br>` +
+                `🎯 <b>Косаточка:</b> с ${totalSpins} крутками шанс забрать ≈ <b>${formatPct(chance)}%</b><br>` +
+                `⏱ Реалистично Косаточка упадёт через ~<b>${n50}–${n90}</b> круток (с шансом 50% / 90%)<br>` +
+                `${need}<br>` +
+                `🗡️ Ближайшая 5★ на оружейном баннере: через ~${w50}–${w90} круток.`;
+
+            return { chance, chanceText: formatPct(chance), n50, n90, html };
         }
 
         function calculate() {
@@ -440,11 +746,11 @@ const quotes = ["Мася дарует +50% к победе в 50/50 в обме
 
             const farmBox = document.getElementById('farmSummary');
             if (!targetDate) {
-                farmBox.innerHTML = 'Выбери дату и источники гемов — я посчитаю, сколько накопится.';
+                farmBox.innerHTML = 'Выбери дату и источники гемов — я посчитаю, сколько накопится';
             } else if (days === 0) {
-                farmBox.innerHTML = 'Эта дата уже наступила (или это сегодня) — докручивать фарм нечем 🙂';
+                farmBox.innerHTML = 'Маша, эта дата уже наступила (или это сегодня) — докручивать фарм нечем 🙂';
             } else if (perDay === 0) {
-                farmBox.innerHTML = `До <b>${formatDate(targetDate)}</b> осталось <b>${days}</b> дн. Отметь источники гемов выше.`;
+                farmBox.innerHTML = `До <b>${formatDate(targetDate)}</b> осталось <b>${days}</b> дн. Отметь источники гемов выше`;
             } else {
                 farmBox.innerHTML =
                     `До <b>${formatDate(targetDate)}</b> осталось <b>${days}</b> дн. × ${perDay} гемов/день.<br>` +
@@ -471,6 +777,12 @@ const quotes = ["Мася дарует +50% к победе в 50/50 в обме
             document.getElementById('weaponBar').style.width = weaponProgress + '%';
             document.getElementById('weaponProgressText').innerText = weaponProgress + '%';
 
+            // Реалистичные шансы (Soft Pity)
+            const pity = calcRealistic(totalSpins, charPity, charGuaranteed, weaponPity);
+            document.getElementById('chanceBar').style.width = Math.round(pity.chance * 100) + '%';
+            document.getElementById('chanceText').innerText = pity.chanceText + '%';
+            document.getElementById('pitySummary').innerHTML = pity.html;
+
             // Итоговое описание
             let summaryHTML = '';
             if (farmSpins > 0) {
@@ -480,10 +792,11 @@ const quotes = ["Мася дарует +50% к победе в 50/50 в обме
                 summaryHTML += `<b>Всего круток:</b> ${totalSpins} шт.<br>`;
             }
 
+            summaryHTML += `🎯 <b>Косаточка:</b> шанс забрать ≈ <b>${pity.chanceText}%</b>. Реалистично упадёт через ~${pity.n50}–${pity.n90} круток!<br>`;
             if (charSpinsAvailable >= charMaxNeeded) {
-                summaryHTML += `✅ <b>Даника:</b> 100% гарантирована! (останется ~${charSpinsAvailable - charMaxNeeded} круток)<br>`;
+                summaryHTML += `✅ <b>Железный гарант:</b> есть! (останется ~${charSpinsAvailable - charMaxNeeded} круток)<br>`;
             } else {
-                summaryHTML += `⏳ <b>Даника:</b> Нужно ещё ${charMaxNeeded - charSpinsAvailable} круток до 100% гаранта.<br>`;
+                summaryHTML += `🛡️ <b>Железный гарант:</b> нужно ещё ${charMaxNeeded - charSpinsAvailable} круток (худший случай).<br>`;
             }
 
             if (remainingSpinsForWeapon >= weaponMaxNeeded) {
@@ -554,6 +867,90 @@ const quotes = ["Мася дарует +50% к победе в 50/50 в обме
                 reveal();
             }, 1500);
         }
+
+        // 🎨 Темы оформления
+        const THEMES = {
+            danika:    { emoji: '🌸', name: 'Тема Косаточки · Снежная' },
+            celestial: { emoji: '🦋', name: 'Благословение небожителей' },
+            doctore:   { emoji: '🩺', name: 'Предвестники · Дотторе' }
+        };
+
+        function applyTheme(key, save) {
+            if (!THEMES[key]) key = 'danika';
+            document.documentElement.setAttribute('data-theme', key);
+
+            document.querySelectorAll('.theme-option').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.theme === key);
+            });
+
+            if (save) {
+                try { localStorage.setItem('masha_theme', key); } catch (e) {}
+            }
+
+            // Подкрашиваем шапку и фон самого Telegram под тему
+            const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg-color').trim();
+            try {
+                tg?.setHeaderColor?.(bg);
+                tg?.setBackgroundColor?.(bg);
+            } catch (e) {}
+        }
+
+        function initThemes() {
+            const toggle = document.getElementById('themeToggle');
+            const menu = document.getElementById('themeMenu');
+
+            Object.entries(THEMES).forEach(([key, t]) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'theme-option';
+                btn.dataset.theme = key;
+                btn.setAttribute('role', 'menuitem');
+                btn.innerHTML = `<span class="theme-emoji">${t.emoji}</span><span>${t.name}</span>`;
+                btn.addEventListener('click', () => {
+                    applyTheme(key, true);
+                    menu.classList.remove('open');
+                    toggle.setAttribute('aria-expanded', 'false');
+                    tg?.HapticFeedback?.selectionChanged?.();
+                });
+                menu.appendChild(btn);
+            });
+
+            toggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const open = menu.classList.toggle('open');
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+
+            // Закрываем меню по клику вне его и по Escape
+            document.addEventListener('click', (e) => {
+                if (!menu.contains(e.target)) {
+                    menu.classList.remove('open');
+                    toggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    menu.classList.remove('open');
+                    toggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            let saved = null;
+            try { saved = localStorage.getItem('masha_theme'); } catch (e) {}
+            applyTheme(saved, false);
+        }
+
+        window.addEventListener('DOMContentLoaded', initThemes);
+
+        // Иконка вкладки — тот же ёжик
+        window.addEventListener('DOMContentLoaded', () => {
+            const avatar = document.getElementById('headerAvatar');
+            if (!avatar) return;
+            const link = document.createElement('link');
+            link.rel = 'icon';
+            link.href = avatar.src;
+            document.head.appendChild(link);
+        });
 
         // Загрузка сохранённых данных
         window.addEventListener('DOMContentLoaded', () => {

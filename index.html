@@ -84,7 +84,8 @@
             color: var(--text-muted);
         }
 
-        .input-group input[type="number"] {
+        .input-group input[type="number"],
+        .input-group input[type="date"] {
             background: var(--progress-bg);
             border: 1px solid var(--border-color);
             color: var(--text-color);
@@ -93,9 +94,11 @@
             font-size: 15px;
             outline: none;
             transition: border-color 0.2s;
+            color-scheme: dark;
         }
 
-        .input-group input[type="number"]:focus {
+        .input-group input[type="number"]:focus,
+        .input-group input[type="date"]:focus {
             border-color: var(--accent-gold);
         }
 
@@ -171,6 +174,10 @@
             border-left: 3px solid var(--accent-gold);
         }
 
+        .result-box.flat {
+            margin-top: 0;
+        }
+
         .fortune-popup {
             background: rgba(230, 176, 87, 0.1);
             border: 1px dashed var(--accent-gold);
@@ -201,6 +208,26 @@
         <div class="input-group">
             <label for="fates">Переплетённые судьбы (крутки) (ты кстати помнишь о наших гонках?):</label>
             <input type="number" id="fates" placeholder="0" min="0" oninput="calculate()">
+        </div>
+    </div>
+
+    <!-- Авто-калькулятор фарма до выхода баннера -->
+    <div class="card">
+        <div class="card-title">📅 Фарм до выхода баннера</div>
+        <div class="input-group">
+            <label for="targetDate">Ориентировочная дата выхода баннера Даники:</label>
+            <input type="date" id="targetDate" onchange="calculate()">
+        </div>
+        <label class="checkbox-group">
+            <input type="checkbox" id="farmDaily" onchange="calculate()">
+            <span>Ежедневки (+60 гемов/день)</span>
+        </label>
+        <label class="checkbox-group">
+            <input type="checkbox" id="farmWelkin" onchange="calculate()">
+            <span>Благословение полой луны (+90 гемов/день)</span>
+        </label>
+        <div class="result-box flat" id="farmSummary">
+            Выбери дату и источники гемов — я посчитаю, сколько накопится.
         </div>
     </div>
 
@@ -253,7 +280,7 @@
     <!-- Сводка и итоги -->
     <div class="card">
         <div class="card-title">📊 Итоговый статус</div>
-        <div class="result-box" id="summary">
+        <div class="result-box flat" id="summary">
             Маша, введи данные выше для расчёта.
         </div>
     </div>
@@ -271,6 +298,10 @@
             tg.ready();
             tg.expand();
         }
+
+        const PRIMOS_PER_SPIN = 160;
+        const DAILY_PRIMOS = 60;
+        const WELKIN_PRIMOS = 90;
 
 const quotes = ["Мася дарует +50% к победе в 50/50 в обмен на вкусняшку! 🍗", 
                 "Дотторе проверил этот расчёт: ранний лега гарантирован! 🩺", 
@@ -292,17 +323,57 @@ const quotes = ["Мася дарует +50% к победе в 50/50 в обме
                 "Заиграла идеальная пластинка: лега выпадает с первой же крутки! 🎶", 
                 "Эстетика Tenshi Kawaii дарует самый стильный занос 5-звёздочного персонажа! 🎀" ];
 
+        // Сколько полных дней осталось до выбранной даты (сегодня не считается, день выхода — считается)
+        function getDaysUntil(dateStr) {
+            if (!dateStr) return 0;
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const target = new Date(y, m - 1, d);
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const diff = Math.round((target - today) / 86400000);
+            return Math.max(0, diff);
+        }
+
+        function formatDate(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+        }
+
         function calculate() {
             const primos = parseInt(document.getElementById('primos').value) || 0;
             const fates = parseInt(document.getElementById('fates').value) || 0;
             const charPity = parseInt(document.getElementById('charPity').value) || 0;
             const charGuaranteed = document.getElementById('charGuaranteed').checked;
-            
+
             const weaponPity = parseInt(document.getElementById('weaponPity').value) || 0;
             const weaponGuaranteed = document.getElementById('weaponGuaranteed').checked;
 
-            // Общее количество круток
-            const totalSpins = Math.floor(primos / 160) + fates;
+            // Фарм до даты выхода баннера
+            const targetDate = document.getElementById('targetDate').value;
+            const farmDaily = document.getElementById('farmDaily').checked;
+            const farmWelkin = document.getElementById('farmWelkin').checked;
+
+            const days = getDaysUntil(targetDate);
+            const perDay = (farmDaily ? DAILY_PRIMOS : 0) + (farmWelkin ? WELKIN_PRIMOS : 0);
+            const farmPrimos = days * perDay;
+            const farmSpins = Math.floor(farmPrimos / PRIMOS_PER_SPIN);
+
+            const farmBox = document.getElementById('farmSummary');
+            if (!targetDate) {
+                farmBox.innerHTML = 'Выбери дату и источники гемов — я посчитаю, сколько накопится.';
+            } else if (days === 0) {
+                farmBox.innerHTML = 'Эта дата уже наступила (или это сегодня) — докручивать фарм нечем 🙂';
+            } else if (perDay === 0) {
+                farmBox.innerHTML = `До <b>${formatDate(targetDate)}</b> осталось <b>${days}</b> дн. Отметь источники гемов выше.`;
+            } else {
+                farmBox.innerHTML =
+                    `До <b>${formatDate(targetDate)}</b> осталось <b>${days}</b> дн. × ${perDay} гемов/день.<br>` +
+                    `К этой дате у тебя будет ещё <b>+${farmPrimos}</b> гемов (<b>+${farmSpins}</b> круток)!`;
+            }
+
+            // Общее количество круток: сейчас и с учётом фарма до даты
+            const spinsNow = Math.floor(primos / PRIMOS_PER_SPIN) + fates;
+            const totalSpins = Math.floor((primos + farmPrimos) / PRIMOS_PER_SPIN) + fates;
 
             // Расчет для персонажа
             const charMaxNeeded = (charGuaranteed ? 90 : 180) - charPity;
@@ -321,8 +392,14 @@ const quotes = ["Мася дарует +50% к победе в 50/50 в обме
             document.getElementById('weaponProgressText').innerText = weaponProgress + '%';
 
             // Итоговое описание
-            let summaryHTML = `<b>Всего круток:</b> ${totalSpins} шт.<br>`;
-            
+            let summaryHTML = '';
+            if (farmSpins > 0) {
+                summaryHTML += `<b>Круток сейчас:</b> ${spinsNow} шт.<br>`;
+                summaryHTML += `<b>Круток к ${formatDate(targetDate)}:</b> ${totalSpins} шт. (с учётом фарма)<br>`;
+            } else {
+                summaryHTML += `<b>Всего круток:</b> ${totalSpins} шт.<br>`;
+            }
+
             if (charSpinsAvailable >= charMaxNeeded) {
                 summaryHTML += `✅ <b>Даника:</b> 100% гарантирована! (останется ~${charSpinsAvailable - charMaxNeeded} круток)<br>`;
             } else {
@@ -339,9 +416,12 @@ const quotes = ["Мася дарует +50% к победе в 50/50 в обме
             document.getElementById('summary').innerHTML = summaryHTML;
 
             // Сохранение в память
-            localStorage.setItem('masha_pity_data', JSON.stringify({
-                primos, fates, charPity, charGuaranteed, weaponPity, weaponGuaranteed
-            }));
+            try {
+                localStorage.setItem('masha_pity_data', JSON.stringify({
+                    primos, fates, charPity, charGuaranteed, weaponPity, weaponGuaranteed,
+                    targetDate, farmDaily, farmWelkin
+                }));
+            } catch (e) { /* localStorage может быть недоступен */ }
         }
 
         function getFortune() {
@@ -353,7 +433,14 @@ const quotes = ["Мася дарует +50% к победе в 50/50 в обме
 
         // Загрузка сохранённых данных
         window.addEventListener('DOMContentLoaded', () => {
-            const saved = localStorage.getItem('masha_pity_data');
+            // Нельзя выбрать дату в прошлом
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            document.getElementById('targetDate').min =
+                `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+            let saved = null;
+            try { saved = localStorage.getItem('masha_pity_data'); } catch (e) {}
             if (saved) {
                 const data = JSON.parse(saved);
                 document.getElementById('primos').value = data.primos || '';
@@ -362,6 +449,9 @@ const quotes = ["Мася дарует +50% к победе в 50/50 в обме
                 document.getElementById('charGuaranteed').checked = !!data.charGuaranteed;
                 document.getElementById('weaponPity').value = data.weaponPity || '';
                 document.getElementById('weaponGuaranteed').checked = !!data.weaponGuaranteed;
+                document.getElementById('targetDate').value = data.targetDate || '';
+                document.getElementById('farmDaily').checked = !!data.farmDaily;
+                document.getElementById('farmWelkin').checked = !!data.farmWelkin;
                 calculate();
             }
         });
